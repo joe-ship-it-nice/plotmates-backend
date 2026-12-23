@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plotmates API Testing Guide</title>
+</head>
+
+<body>
+
+    <h1>Plotmates API Testing Guide</h1>
+
+    <p>
+        Start the backend with <code>npm run dev</code>.
+        In Postman, add each path to http://localhost:3000.
+        For requests with a body, select
+        <strong>Body → raw → JSON</strong>.
+    </p>
+
+    <p>
+        The following steps are guides that serve as examples, and has yet to be implemented.
+    </p>
+
+    <h2>1. Check the server — GET /</h2>
+    <p>You should see "Welcome to Plotmates API".</p>
+
+    <h2>2. Register two users — POST /signup</h2>
+
+    <pre>
+{
+    "username": "Mina",
+    "email": "mina@example.com",
+    "password": "DemoGarden72!"
+}
+    </pre>
+
+    <p>
+        Repeat with Ravi and ravi@example.com.
+        Each request should create one account.
+    </p>
+
+    <h2>3. Log in — POST /login</h2>
+
+    <pre>
+{
+    "email": "mina@example.com",
+    "password": "DemoGarden72!"
+}
+    </pre>
+
+    <p>
+        Log in as each user and save both tokens separately.
+        For the remaining requests, select
+        <strong>Authorization → Bearer Token</strong>
+        and paste the indicated user's token.
+    </p>
+
+    <h2>4. Check your profile — GET /profile</h2>
+
+    <p>
+        Use Mina's token. The response should show Mina's profile.
+    </p>
+
+    <h2>5. Find Ravi — GET /users</h2>
+
+    <p>
+        Find Ravi's user ID in the list. Mina should be excluded.
+    </p>
+
+    <h2>6. Create two grow logs — POST /grow_logs</h2>
+
+    <pre>
+{
+    "title": "Growing basil",
+    "content": "The first leaves appeared today.",
+    "visibility": "public"
+}
+    </pre>
+
+    <p>
+        Send this as Mina. Send it again with the title
+        "Growing tomatoes" and visibility set to
+        <code>plotmates-only</code>.
+    </p>
+
+    <h2>7. Send a request — POST /plotmates</h2>
+
+    <p>
+        Use Mina's token. Replace 12 with Ravi's user ID.
+    </p>
+
+    <pre>
+{
+    "receiver_id": 12
+}
+    </pre>
+
+    <p>The request should be pending.</p>
+
+    <h2>8. Check incoming requests — GET /plotmates</h2>
+
+    <p>
+        Switch to Ravi's token. Find Mina's pending request
+        and note its request ID.
+    </p>
+
+    <h2>9. Check visibility — GET /grow_logs</h2>
+
+    <p>
+        Ravi should see "Growing basil" only.
+        "Growing tomatoes" should remain hidden
+        while the request is pending.
+    </p>
+
+    <h2>10. Accept the request — PATCH /plotmates/:id/accept</h2>
+
+    <p>
+        Use Ravi's token and replace <code>:id</code>
+        with the request ID from step 8.
+        Leave the body empty.
+        The status should change to <code>accepted</code>.
+    </p>
+
+    <p>
+        <strong>Final check.</strong>
+        Repeat step 9 as Ravi.
+        Both of Mina's logs should now appear.
+    </p>
+
+</body>
+
+</html>

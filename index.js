@@ -12,8 +12,6 @@ app.use(express.json());
 
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
-    connectionTimeoutMillis: 10000,
-    query_timeout: 10000
 });
 
 pool.query("SELECT 1")
@@ -25,7 +23,7 @@ pool.query("SELECT 1")
     });
 
 app.get("/", (req, res) => {
-    res.json({ message: "Welcome to Plotmates API" });
+    res.sendFile(__dirname + "/index.html");
 });
 
 app.post("/signup", async (req, res) => {
@@ -327,6 +325,45 @@ app.patch("/plotmates/:id/accept", verifyToken, async (req, res) => {
         });
     } catch (error) {
         return res.status(500).json({ message: "Something went wrong." });
+    }
+});
+
+app.get("/grow_logs", verifyToken, async (req, res) => {
+    try {
+        const result = await pool.query(
+            `SELECT
+                g.id,
+                g.title,
+                g.content,
+                g.visibility,
+                g.created_at,
+                u.username
+             FROM grow_logs AS g
+             JOIN users AS u ON g.user_id = u.id
+             WHERE g.visibility = 'public'
+                OR g.user_id = $1
+                OR (
+                    g.visibility = 'plotmates-only'
+                    AND EXISTS (
+                        SELECT 1
+                        FROM plotmates AS p
+                        WHERE p.status = 'accepted'
+                          AND (
+                              (p.requester_id = $1 AND p.receiver_id = g.user_id)
+                              OR
+                              (p.receiver_id = $1 AND p.requester_id = g.user_id)
+                          )
+                    )
+                )
+             ORDER BY g.created_at DESC`,
+            [req.user.id]
+        );
+
+        return res.json({ grow_logs: result.rows });
+    } catch (error) {
+        return res.status(500).json({
+            message: "An unexpected error occurred. Please try again.",
+        });
     }
 });
 
