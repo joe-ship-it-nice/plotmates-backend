@@ -26,6 +26,10 @@ app.get("/", (req, res) => {
     res.sendFile(__dirname + "/index.html");
 });
 
+app.get("/logo.png", (req, res) => {
+    res.sendFile(__dirname + "/logo.png");
+});
+
 app.post("/signup", async (req, res) => {
     const { email, username, password } = req.body || {};
 
@@ -146,6 +150,24 @@ app.get("/profile", verifyToken, (req, res) => {
             username: req.user.username,
         },
     });
+});
+
+app.get("/preferences", verifyToken, async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const result = await pool.query(
+            "SELECT dark_mode FROM preferences WHERE user_id = $1",
+            [userId]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(200).json({ dark_mode: false });
+        }
+        return res.status(200).json({ dark_mode: result.rows[0].dark_mode });
+    } catch (err) {
+        console.error("GET /preferences error:", err);
+        return res.status(500).json({ error: "Failed to retrieve preference" });
+    }
 });
 
 app.post("/grow_logs", verifyToken, async (req, res) => {
