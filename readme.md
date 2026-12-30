@@ -32,3 +32,14 @@ A Node.js + Express + PostgreSQL REST API for gardeners to share grow logs. User
 
 - public logs are visible to all signed-in users.
 - plotmates-only logs are visible to the author and accepted plotmates. Pending requests do not grant access.
+
+## Test accounts
+{
+    "email": "joseph@example.com",
+    "password": "GardenTest123!"
+}
+
+{
+    "email": "joe@example.com",
+    "password": "GardenTest123!"
+}
