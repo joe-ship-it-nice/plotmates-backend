@@ -251,7 +251,7 @@ app.post("/grow_logs", verifyToken, async (req, res) => {
 app.get("/users", verifyToken, async (req, res) => {
     try {
         const result = await pool.query(
-            "SELECT id, username FROM users WHERE id <> $1 ORDER BY username ASC",
+            "SELECT id, username, email FROM users WHERE id <> $1 ORDER BY username ASC",
             [req.user.id]
         );
         return res.json({ users: result.rows });
