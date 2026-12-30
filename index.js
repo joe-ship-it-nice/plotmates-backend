@@ -142,14 +142,28 @@ function verifyToken(req, res, next) {
     }
 }
 
-app.get("/profile", verifyToken, (req, res) => {
-    res.json({
-        message: "Profile retrieved successfully.",
-        user: {
-            id: req.user.id,
-            username: req.user.username,
-        },
-    });
+app.get("/profile", verifyToken, async (req, res) => {
+    try {
+        const result = await pool.query(
+            "SELECT id, username, email FROM users WHERE id = $1",
+            [req.user.id]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                message: "User not found.",
+            });
+        }
+
+        return res.json({
+            message: "Profile retrieved successfully.",
+            user: result.rows[0],
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Something went wrong.",
+        });
+    }
 });
 
 app.get("/preferences", verifyToken, async (req, res) => {
