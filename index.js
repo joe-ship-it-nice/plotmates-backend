@@ -170,6 +170,36 @@ app.get("/preferences", verifyToken, async (req, res) => {
     }
 });
 
+app.put("/preferences", verifyToken, async (req, res) => {
+    const { dark_mode } = req.body || {};
+
+    if (typeof dark_mode !== "boolean") {
+        return res.status(400).json({
+            message: "dark_mode must be a boolean (true or false).",
+        });
+    }
+
+    try {
+        const result = await pool.query(
+            `INSERT INTO preferences (user_id, dark_mode)
+             VALUES ($1, $2)
+             ON CONFLICT (user_id)
+             DO UPDATE SET dark_mode = EXCLUDED.dark_mode
+             RETURNING user_id, dark_mode`,
+            [req.user.id, dark_mode]
+        );
+
+        return res.status(200).json({
+            dark_mode: result.rows[0].dark_mode,
+        });
+    } catch (error) {
+        console.error("PUT /preferences error:", error.message, error.code);
+        return res.status(500).json({
+            message: "An unexpected error occurred. Please try again.",
+        });
+    }
+});
+
 app.post("/grow_logs", verifyToken, async (req, res) => {
     const { title, content, visibility } = req.body || {};
 

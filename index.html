@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/logo.png">
     <title>Plotmates API Testing Guide</title>
 </head>
 
@@ -126,6 +127,90 @@
         <strong>Final check.</strong>
         Repeat step 9 as Ravi.
         Both of Mina's logs should now appear.
+    </p>
+
+    <h2>11. Turn on dark mode — PUT /preferences</h2>
+
+    <p>
+        Use Mina's token. Send the following body:
+    </p>
+
+    <pre>
+{
+    "dark_mode": true
+}
+    </pre>
+
+    <p>
+        The response should return <code>200 OK</code> with
+        <code>{ "dark_mode": true }</code>.
+        In the Supabase <code>preferences</code> table, a new row
+        should appear with Mina's user ID and <code>dark_mode = TRUE</code>.
+    </p>
+
+    <h2>12. Toggle dark mode off — PUT /preferences</h2>
+
+    <p>
+        Use Mina's token again, but send:
+    </p>
+
+    <pre>
+{
+    "dark_mode": false
+}
+    </pre>
+
+    <p>
+        The response should return <code>200 OK</code> with
+        <code>{ "dark_mode": false }</code>.
+        The <strong>same row</strong> for Mina should be updated —
+        no new row should be added.
+    </p>
+
+    <h2>13. Second user preference — PUT /preferences</h2>
+
+    <p>
+        Switch to Ravi's token and send:
+    </p>
+
+    <pre>
+{
+    "dark_mode": true
+}
+    </pre>
+
+    <p>
+        The response should return <code>200 OK</code>.
+        A <strong>new row</strong> should now appear in the
+        <code>preferences</code> table for Ravi's user ID,
+        separate from Mina's row.
+    </p>
+
+    <h2>14. Validation check — PUT /preferences</h2>
+
+    <p>
+        Use any valid token and send an invalid value:
+    </p>
+
+    <pre>
+{
+    "dark_mode": "yes"
+}
+    </pre>
+
+    <p>
+        The response should return <code>400 Bad Request</code> with:
+    </p>
+
+    <pre>
+{
+    "message": "dark_mode must be a boolean (true or false)."
+}
+    </pre>
+
+    <p>
+        Also test sending an empty body <code>{}</code> — it should
+        return the same <code>400</code> error.
     </p>
 
 </body>

@@ -25,6 +25,8 @@ A Node.js + Express + PostgreSQL REST API for gardeners to share grow logs. User
 | GET | `/plotmates` | List own plotmate records | Required |
 | POST | `/plotmates` | Send a plotmate request | Required |
 | PATCH | `/plotmates/:id/accept` | Accept an incoming request | Recipient |
+| GET | `/preferences` | Retrieve user's dark mode preference | Required |
+| PUT | `/preferences` | Save or update user's dark mode preference | Required |
 
 ## Grow log visibility
 
